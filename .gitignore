@@ -1,0 +1,8 @@
+# Generated build outputs and local SDK configuration
+/build/
+/.gradle/
+local.properties
+*.idsig
+*.keystore
+*.jks
+.DS_Store

@@ -1,0 +1,13 @@
+{
+  "name": "GTA App",
+  "short_name": "GTA App",
+  "description": "Offline-first habits, health, workouts, cardio, focus, and records.",
+  "start_url": "./",
+  "scope": "./",
+  "display": "standalone",
+  "background_color": "#0f1020",
+  "theme_color": "#0f1020",
+  "icons": [
+    { "src": "./mission-icon.svg", "sizes": "any", "type": "image/svg+xml", "purpose": "any maskable" }
+  ]
+}

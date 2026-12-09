@@ -1,0 +1,192 @@
+<!DOCTYPE html>
+<html lang="en">
+<head>
+<meta charset="utf-8">
+<title>GTA VI Workout</title>
+<meta name="claude:search" content="Offline workout tracker with a dark neon look. Import a training program as JSON, see today’s suggested workout, tick off sets one by one with a blue rest bar, and finish with a completion screen. Interrupted sessions resume where you left off.">
+<meta name="viewport" content="width=device-width, initial-scale=1, viewport-fit=cover">
+<link rel="stylesheet" href="https://fonts.googleapis.com/css2?family=Unbounded:wght@500;700&family=DM+Sans:wght@400;500;700&display=swap">
+<style>
+:root{--bg:#0f1020;--card:#1a1b32;--ink:#f6f1ff;--mute:#a49cc4;--line:#2d2f52;--pink:#ff4fa0;--teal:#2ee6d0;--blue:#3d9bff;--bad:#ff5468;--good:#3ddc84;
+ --hf:'Unbounded','Trebuchet MS',sans-serif;--bf:'DM Sans','Segoe UI',system-ui,sans-serif;color-scheme:dark;
+ box-sizing:border-box;padding-top:env(safe-area-inset-top,0px);padding-bottom:env(safe-area-inset-bottom,0px)}
+@media(prefers-color-scheme:light){:root:not([data-theme="dark"]){--bg:#0f1020}}
+html{scroll-padding-top:env(safe-area-inset-top,0px)}
+*{box-sizing:border-box}
+body{margin:0;background:var(--bg);color:var(--ink);font:400 16px/1.45 var(--bf)}
+main{max-width:480px;margin:0 auto;padding:20px 16px 48px}
+h1{font:700 22px var(--hf);margin:0;letter-spacing:-.02em}
+h2{font:500 15px var(--hf);margin:0 0 10px}
+.sub{color:var(--mute);font-size:14px}
+button{font:inherit;color:inherit;cursor:pointer}
+button:focus-visible,input:focus-visible,select:focus-visible,textarea:focus-visible,summary:focus-visible{outline:3px solid var(--teal);outline-offset:2px}
+.card{background:var(--card);border:1px solid var(--line);border-radius:22px;padding:18px;margin-bottom:14px}
+.btn{border:0;border-radius:999px;padding:11px 18px;font-weight:700;background:var(--pink);color:#fff}
+.btn.alt{background:none;border:1.5px solid var(--line)}
+.btn.big{width:100%;padding:15px;font-size:17px}
+.btn.dng{background:var(--bad)}
+.btn[disabled]{opacity:.4}
+.row{display:flex;gap:8px;margin-top:10px;align-items:center}
+input,select,textarea{font:inherit;width:100%;padding:10px 12px;border-radius:12px;border:1.5px solid var(--line);background:var(--bg);color:var(--ink)}
+textarea{min-height:120px;font:13px/1.4 ui-monospace,Menlo,monospace}
+label{display:block;font-size:14px;font-weight:700;margin-top:12px}
+.set{display:flex;justify-content:space-between;align-items:center;width:100%;padding:16px;margin-top:8px;border-radius:16px;border:2px solid var(--line);background:var(--bg);font-size:17px;text-align:left}
+.set.d{border-color:var(--teal);background:rgba(46,230,208,.12)}
+.set b{font-family:var(--hf);font-size:14px}
+.pbar{height:8px;border-radius:99px;background:var(--line);overflow:hidden;margin:10px 0}
+.pbar i{display:block;height:100%;background:var(--pink)}
+.cool{height:14px;border-radius:99px;background:var(--line);overflow:hidden;margin-bottom:14px}
+.cool i{display:block;height:100%;background:linear-gradient(90deg,var(--blue),#7cc4ff);border-radius:99px}
+@keyframes cd{from{width:100%}to{width:0}}
+@media(prefers-reduced-motion:reduce){.cool i{animation:none!important}}
+.err{color:var(--bad);font-size:14px;margin:4px 0}
+.note{padding:12px;border-radius:12px;background:var(--bg);margin-top:10px;font-size:14px}
+.hist{display:flex;justify-content:space-between;padding:10px 0;border-top:1px solid var(--line);font-size:14px}
+.big-n{font:700 44px var(--hf);color:var(--teal)}
+.nav{display:flex;justify-content:space-between;align-items:center}
+</style>
+</head>
+<body>
+<main id="app"></main>
+<script>
+(function(){
+var KEY='gta6workout.v1',D=['Sun','Mon','Tue','Wed','Thu','Fri','Sat'];
+var S={programs:[],active:null,restSec:90,threshold:100,history:[],session:null};
+try{var raw=localStorage.getItem(KEY);if(raw)Object.assign(S,JSON.parse(raw))}catch(e){}
+var ui={jt:'',imp:null,pick:null,fin:false,last:null,v:S.session?'w':'h'};
+var TPL={name:'Push Pull',unit:'kg',
+ exercises:[{id:'bench',name:'Bench Press',weight:60},{id:'row',name:'Barbell Row',weight:50},{id:'pushup',name:'Push-up',bodyweight:true,weight:0}],
+ days:[{name:'Push 1',exercises:[{ref:'bench',sets:[{type:'warmup',reps:10,weight:30},{reps:8},{reps:8},{reps:'AMRAP'}]},{ref:'pushup',sets:[{reps:15},{reps:15}]}]},
+  {name:'Pull 1',exercises:[{ref:'row',sets:[{type:'warmup',reps:10,weight:25},{reps:8},{reps:8}]}]}],
+ schedule:{Mon:'Push 1',Tue:'Pull 1'}};
+function save(){try{localStorage.setItem(KEY,JSON.stringify(S))}catch(e){}}
+function ds(d){return d.getFullYear()+'-'+String(d.getMonth()+1).padStart(2,'0')+'-'+String(d.getDate()).padStart(2,'0')}
+function esc(s){return String(s).replace(/[&<>"]/g,function(c){return{'&':'&amp;','<':'&lt;','>':'&gt;','"':'&quot;'}[c]})}
+function validate(t){
+ var E=[],p;try{p=JSON.parse(t)}catch(e){return{errs:['This is not valid JSON: '+e.message]}}
+ if(!p||typeof p!=='object'||Array.isArray(p))return{errs:['The top level must be an object.']};
+ if(!p.name||typeof p.name!=='string')E.push('“name” is required.');
+ if(p.unit&&p.unit!=='kg'&&p.unit!=='lb')E.push('“unit” must be "kg" or "lb".');
+ var lib={};
+ if(!Array.isArray(p.exercises)||!p.exercises.length)E.push('“exercises” must be a non-empty list.');
+ else p.exercises.forEach(function(x,i){
+  if(!x||!x.id||!x.name)E.push('exercises['+i+'] needs “id” and “name”.');
+  else if(lib[x.id])E.push('Duplicate exercise id “'+x.id+'”.');
+  else{lib[x.id]=x;if(x.weight!=null&&!(typeof x.weight==='number'&&x.weight>=0))E.push('Exercise “'+x.id+'” has an invalid weight.')}});
+ var names={};
+ if(!Array.isArray(p.days)||!p.days.length)E.push('“days” must be a non-empty list.');
+ else p.days.forEach(function(d,i){
+  var w=(d&&d.name)||'days['+i+']';
+  if(!d||!d.name){E.push('days['+i+'] needs a “name”.');return}
+  names[d.name]=1;
+  if(!Array.isArray(d.exercises)||!d.exercises.length){E.push('Day “'+w+'” has no exercises.');return}
+  var n=0;
+  d.exercises.forEach(function(e,j){
+   if(!e||!lib[e.ref]){E.push(w+' › exercise '+(j+1)+' refers to an unknown exercise.');return}
+   if(!Array.isArray(e.sets)||!e.sets.length){E.push(w+' › '+lib[e.ref].name+' has no sets.');return}
+   e.sets.forEach(function(s,k){n++;
+    if(!(s.reps==='AMRAP'||(Number.isInteger(s.reps)&&s.reps>0)))E.push(w+' › '+lib[e.ref].name+' set '+(k+1)+': reps must be a whole number or "AMRAP".');
+    if(s.type&&s.type!=='warmup'&&s.type!=='regular')E.push(w+' › '+lib[e.ref].name+' set '+(k+1)+': type must be "warmup" or "regular".');
+    if(s.weight!=null&&!(typeof s.weight==='number'&&s.weight>=0))E.push(w+' › '+lib[e.ref].name+' set '+(k+1)+': invalid weight.')})});
+  if(!n)E.push('Day “'+w+'” has zero sets.')});
+ var sch={};
+ if(!E.length){
+  if(p.schedule){Object.keys(p.schedule).forEach(function(k){var i=D.indexOf(k);if(i<0)E.push('Schedule day “'+k+'” must be Sun, Mon, … Sat.');else if(!names[p.schedule[k]])E.push('Schedule refers to unknown workout “'+p.schedule[k]+'”.');else sch[i]=p.schedule[k]})}
+  else p.days.forEach(function(d,i){var o=[1,2,4,5,6,0][i];if(o!=null)sch[o]=d.name})}
+ if(E.length)return{errs:E};
+ return{errs:[],prog:{id:'p'+Date.now(),name:p.name,unit:p.unit||'kg',lib:lib,days:p.days,schedule:sch}}}
+function act(){return S.programs.filter(function(p){return p.id===S.active})[0]}
+function start(prog,dn){
+ var day=prog.days.filter(function(d){return d.name===dn})[0];
+ S.session={prog:prog.id,progName:prog.name,day:dn,date:ds(new Date()),cur:0,rs:0,dur:0,last:null,
+  ex:day.exercises.map(function(e){var L=prog.lib[e.ref];return{name:L.name,bw:!!L.bodyweight,unit:prog.unit,skipped:false,
+   sets:e.sets.map(function(s){return{type:s.type||'regular',reps:s.reps,w:s.weight!=null?s.weight:(L.weight||0),done:false}})}})};
+ ui.v='w';ui.fin=false;save();render()}
+function exDone(e){return e.sets.every(function(s){return s.done})}
+function next(ss){
+ var n=ss.ex.length;for(var k=1;k<=n;k++){var i=(ss.cur+k)%n,e=ss.ex[i];if(!e.skipped&&!exDone(e)){ss.cur=i;return true}}
+ return false}
+function finish(){
+ var ss=S.session,tot=0,dn=0;ss.ex.forEach(function(e){e.sets.forEach(function(s){tot++;if(s.done)dn++})});
+ var pct=Math.round(dn/tot*100),r={id:'h'+Date.now(),date:ss.date,prog:ss.progName,day:ss.day,done:dn,total:tot,pct:pct,ok:pct>=S.threshold,
+  exDone:ss.ex.filter(exDone).length,exCount:ss.ex.length};
+ S.history.unshift(r);S.session=null;ui.last=r;ui.v='d';save();render()}
+var tm=null;
+function render(){
+ clearTimeout(tm);var h='';
+ if(ui.v==='w'&&S.session)h=workout();else if(ui.v==='d'&&ui.last)h=done();else{ui.v='h';h=home()}
+ var f=document.activeElement&&document.activeElement.id;
+ document.getElementById('app').innerHTML=h;
+ if(f==='jt'){var e=document.getElementById('jt');if(e){e.focus();e.setSelectionRange(e.value.length,e.value.length)}}}
+function home(){
+ var p=act(),now=new Date(),h='<h1>GTA VI Workout</h1><div class="sub" style="margin:2px 0 16px">'+now.toLocaleDateString(undefined,{weekday:'long',month:'long',day:'numeric'})+'</div>';
+ if(!p)h+='<section class="card"><h2>Welcome</h2><div class="sub">Import a program below to get today’s workout.</div></section>';
+ else{var sug=p.schedule[now.getDay()],pick=ui.pick&&p.days.some(function(d){return d.name===ui.pick})?ui.pick:sug;
+  h+='<section class="card"><h2>Today</h2><div class="sub">'+esc(p.name)+'</div>';
+  if(S.session)h+='<div style="font:700 20px var(--hf);margin:8px 0">'+esc(S.session.day)+' in progress</div><button class="btn big" data-a="resume">Resume workout</button>';
+  else{h+='<div style="font:700 22px var(--hf);margin:8px 0">'+(pick?esc(pick):'Rest day')+'</div>'
+   +(pick?'<button class="btn big" data-a="start" data-d="'+esc(pick)+'">Start workout</button>':'<div class="sub">Nothing scheduled. You can still pick a session.</div>')
+   +'<label for="pk">Change today’s workout / extra session</label><select id="pk"><option value="">Suggested'+(sug?' ('+esc(sug)+')':'')+'</option>'+p.days.map(function(d){return'<option'+(ui.pick===d.name?' selected':'')+'>'+esc(d.name)+'</option>'}).join('')+'</select>'}
+  h+='</section>'}
+ h+='<section class="card"><h2>Recent workouts</h2>'+(S.history.length?S.history.slice(0,6).map(function(r){return'<div class="hist"><span>'+r.date+' · '+esc(r.day)+'</span><span>'+(r.ok?'✓ Completed':'◐ Attempted')+' '+r.pct+'%</span></div>'}).join(''):'<div class="sub">No workouts yet.</div>')+'</section>';
+ h+='<section class="card"><h2>Programs</h2>'+(S.programs.length?S.programs.map(function(q){return'<div class="hist"><span>'+esc(q.name)+'</span>'+(q.id===S.active?'<span>✓ Active</span>':'<button class="btn alt" data-a="use" data-d="'+q.id+'">Make active</button>')+'</div>'}).join(''):'<div class="sub">No programs saved.</div>')
+  +'<label for="jt">Import program (paste JSON or choose a file)</label><textarea id="jt" spellcheck="false" placeholder="{ ... }">'+esc(ui.jt)+'</textarea>'
+  +'<div class="row"><input type="file" id="jf" accept=".json,application/json"></div>'
+  +'<div class="row"><button class="btn" data-a="val">Check &amp; preview</button><button class="btn alt" data-a="tpl">Load template</button></div>';
+ if(ui.imp){if(ui.imp.errs.length)h+='<div role="alert" style="margin-top:10px"><b>Not saved. Fix these first:</b>'+ui.imp.errs.map(function(e){return'<div class="err">• '+esc(e)+'</div>'}).join('')+'</div>';
+  else{var q=ui.imp.prog,n=0;q.days.forEach(function(d){d.exercises.forEach(function(e){n+=e.sets.length})});
+   h+='<div class="note"><b>'+esc(q.name)+'</b> · '+q.days.length+' workout days · '+n+' sets total · '+q.unit+'<div class="row"><button class="btn" data-a="save">Save program</button><button class="btn alt" data-a="cancel">Cancel</button></div></div>'}}
+ h+='</section><section class="card"><h2>Settings</h2><label for="rs">Rest between sets (seconds)</label><input id="rs" type="number" min="5" max="600" value="'+S.restSec+'">'
+  +'<label for="th">Completion threshold (1–100%)</label><input id="th" type="number" min="1" max="100" value="'+S.threshold+'"></section>';
+ return h}
+function workout(){
+ var ss=S.session,e=ss.ex[ss.cur],tot=0,dn=0,h='';
+ ss.ex.forEach(function(x){x.sets.forEach(function(s){tot++;if(s.done)dn++})});
+ var now=Date.now(),el=(now-ss.rs)/1000;
+ if(ss.rs&&el<ss.dur){h+='<div class="cool" role="img" aria-label="Rest bar"><i style="width:'+Math.round((1-el/ss.dur)*100)+'%;animation:cd '+ss.dur+'s linear forwards;animation-delay:-'+el.toFixed(2)+'s"></i></div>';tm=setTimeout(render,(ss.dur-el)*1000+50)}
+ h+='<div class="nav"><div><h1>'+esc(ss.day)+'</h1><div class="sub">Exercise '+(ss.cur+1)+' of '+ss.ex.length+' · '+dn+'/'+tot+' sets</div></div></div>';
+ h+='<div class="pbar"><i style="width:'+Math.round(dn/tot*100)+'%"></i></div>';
+ h+='<section class="card"><div class="nav"><button class="btn alt" data-a="prev" aria-label="Previous exercise">‹</button><div style="text-align:center"><div style="font:700 20px var(--hf)">'+esc(e.name)+'</div>'+(e.skipped?'<div class="sub">Skipped</div>':exDone(e)?'<div class="sub">✓ Complete</div>':'')+'</div><button class="btn alt" data-a="nxt" aria-label="Next exercise">›</button></div>';
+ e.sets.forEach(function(s,i){var wt=e.bw?('BW'+(s.w?' + '+s.w+' '+e.unit:'')):(s.w+' '+e.unit);
+  h+='<button class="set'+(s.done?' d':'')+'" data-a="set" data-i="'+i+'" aria-pressed="'+s.done+'"><span><b>'+(s.type==='warmup'?'Warm-up':'Set '+(i+1))+'</b></span><span>'+wt+' × '+s.reps+'</span><span aria-hidden="true">'+(s.done?'✓':'○')+'</span></button>'});
+ if(ss.last&&now-ss.last.t<5000){h+='<div class="row"><button class="btn alt" data-a="undo">Undo last set</button></div>';tm=setTimeout(render,5000-(now-ss.last.t)+50)}
+ h+='<div class="row"><button class="btn alt" data-a="rest">Start rest</button><button class="btn alt" data-a="skip"'+(e.skipped?' disabled':'')+'>Skip exercise</button></div></section>';
+ h+=ui.fin?'<div class="note">Finish now? Unfinished sets stay unfinished.<div class="row"><button class="btn dng" data-a="fin">Finish workout</button><button class="btn alt" data-a="nofin">Keep going</button></div></div>':'<button class="btn alt big" data-a="askfin">Finish early</button>';
+ return h}
+function done(){var r=ui.last;
+ return'<section class="card" style="text-align:center"><div class="sub">'+esc(r.day)+'</div><div class="big-n">'+r.pct+'%</div><h2>'+(r.ok?'✓ Workout completed':'◐ Workout attempted')+'</h2><div class="sub">'+r.done+' of '+r.total+' sets · '+r.exDone+' of '+r.exCount+' exercises complete</div><div class="sub">Threshold: '+S.threshold+'%</div><div class="row"><button class="btn big" data-a="home">Back to home</button></div></section>'}
+var app=document.getElementById('app');
+app.addEventListener('click',function(ev){
+ var b=ev.target.closest('button');if(!b)return;var a=b.dataset.a,ss=S.session,p=act();
+ if(a==='start')start(p,b.dataset.d);
+ else if(a==='resume'){ui.v='w';render()}
+ else if(a==='home'){ui.v='h';render()}
+ else if(a==='use'){S.active=b.dataset.d;ui.pick=null;save();render()}
+ else if(a==='tpl'){ui.jt=JSON.stringify(TPL,null,2);ui.imp=null;render()}
+ else if(a==='val'){ui.imp=validate(ui.jt);render()}
+ else if(a==='cancel'){ui.imp=null;render()}
+ else if(a==='save'){S.programs.push(ui.imp.prog);if(!S.active)S.active=ui.imp.prog.id;ui.imp=null;ui.jt='';save();render()}
+ else if(!ss)return;
+ else if(a==='set'){var e=ss.ex[ss.cur],i=+b.dataset.i,s=e.sets[i];
+  if(!s.done){s.done=true;ss.last={e:ss.cur,i:i,t:Date.now(),rs:ss.rs,dur:ss.dur};ss.rs=Date.now();ss.dur=S.restSec;
+   if(exDone(e)){if(!next(ss)&&ss.ex.every(function(x){return x.skipped||exDone(x)})){finish();return}}
+   save();render()}}
+ else if(a==='undo'){var l=ss.last;if(l&&Date.now()-l.t<5000){ss.ex[l.e].sets[l.i].done=false;ss.cur=l.e;ss.rs=l.rs;ss.dur=l.dur;ss.last=null;save();render()}}
+ else if(a==='rest'){ss.rs=Date.now();ss.dur=S.restSec;save();render()}
+ else if(a==='skip'){ss.ex[ss.cur].skipped=true;if(!next(ss)&&ss.ex.every(function(x){return x.skipped||exDone(x)})){finish();return}save();render()}
+ else if(a==='prev'){ss.cur=(ss.cur+ss.ex.length-1)%ss.ex.length;save();render()}
+ else if(a==='nxt'){ss.cur=(ss.cur+1)%ss.ex.length;save();render()}
+ else if(a==='askfin'){ui.fin=true;render()}
+ else if(a==='nofin'){ui.fin=false;render()}
+ else if(a==='fin'){finish()}});
+app.addEventListener('input',function(ev){if(ev.target.id==='jt')ui.jt=ev.target.value});
+app.addEventListener('change',function(ev){var i=ev.target.id,v=ev.target.value;
+ if(i==='pk'){ui.pick=v||null;render()}
+ else if(i==='rs'){S.restSec=Math.min(600,Math.max(5,parseInt(v,10)||90));save();render()}
+ else if(i==='th'){S.threshold=Math.min(100,Math.max(1,parseInt(v,10)||100));save();render()}
+ else if(i==='jf'&&ev.target.files[0]){var r=new FileReader();r.onload=function(){ui.jt=String(r.result);ui.imp=validate(ui.jt);render()};r.readAsText(ev.target.files[0])}});
+render();
+})();
+</script>
+</body>
+</html>

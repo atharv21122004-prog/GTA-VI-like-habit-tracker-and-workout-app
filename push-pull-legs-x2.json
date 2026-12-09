@@ -1,0 +1,708 @@
+{
+  "name": "Push Pull Legs x2",
+  "unit": "kg",
+  "exercises": [
+    {
+      "id": "close_grip_pushup",
+      "name": "Close-Grip Push-up",
+      "bodyweight": true,
+      "weight": 0
+    },
+    {
+      "id": "pike_pushup",
+      "name": "Pike Push-up",
+      "bodyweight": true,
+      "weight": 0
+    },
+    {
+      "id": "pushup",
+      "name": "Standard Push-up",
+      "bodyweight": true,
+      "weight": 0
+    },
+    {
+      "id": "triceps_extension",
+      "name": "Triceps Extension",
+      "weight": 0
+    },
+    {
+      "id": "lateral_raise",
+      "name": "Lateral Raise",
+      "weight": 0
+    },
+    {
+      "id": "pullup",
+      "name": "Pull-up",
+      "bodyweight": true,
+      "weight": 0
+    },
+    {
+      "id": "face_pull",
+      "name": "Face Pull",
+      "weight": 0
+    },
+    {
+      "id": "dumbbell_pullover",
+      "name": "Dumbbell Pullover",
+      "weight": 0
+    },
+    {
+      "id": "bicep_curl",
+      "name": "Biceps Curl",
+      "weight": 0
+    },
+    {
+      "id": "rear_delt_fly",
+      "name": "Rear-Delt Fly",
+      "weight": 0
+    },
+    {
+      "id": "squat",
+      "name": "Bodyweight Squat",
+      "bodyweight": true,
+      "weight": 0
+    },
+    {
+      "id": "hamstring_curl",
+      "name": "Hamstring Curl",
+      "weight": 0
+    },
+    {
+      "id": "plank",
+      "name": "Plank",
+      "bodyweight": true,
+      "weight": 0
+    },
+    {
+      "id": "calf_raise",
+      "name": "Calf Raise",
+      "bodyweight": true,
+      "weight": 0
+    },
+    {
+      "id": "glute_bridge",
+      "name": "Glute Bridge",
+      "bodyweight": true,
+      "weight": 0
+    },
+    {
+      "id": "reverse_lunge",
+      "name": "Reverse Lunge",
+      "bodyweight": true,
+      "weight": 0
+    }
+  ],
+  "days": [
+    {
+      "name": "Push 1",
+      "exercises": [
+        {
+          "ref": "close_grip_pushup",
+          "sets": [
+            {
+              "type": "warmup",
+              "reps": 8
+            },
+            {
+              "reps": 10
+            },
+            {
+              "reps": 10
+            },
+            {
+              "reps": 10
+            }
+          ]
+        },
+        {
+          "ref": "pike_pushup",
+          "sets": [
+            {
+              "type": "warmup",
+              "reps": 6
+            },
+            {
+              "reps": 12
+            },
+            {
+              "reps": 12
+            },
+            {
+              "reps": 12
+            }
+          ]
+        },
+        {
+          "ref": "pushup",
+          "sets": [
+            {
+              "type": "warmup",
+              "reps": 8
+            },
+            {
+              "reps": 12
+            },
+            {
+              "reps": 12
+            },
+            {
+              "reps": 12
+            }
+          ]
+        },
+        {
+          "ref": "triceps_extension",
+          "sets": [
+            {
+              "type": "warmup",
+              "reps": 12,
+              "weight": 0
+            },
+            {
+              "reps": 15
+            },
+            {
+              "reps": 15
+            },
+            {
+              "reps": 15
+            }
+          ]
+        },
+        {
+          "ref": "lateral_raise",
+          "sets": [
+            {
+              "type": "warmup",
+              "reps": 12,
+              "weight": 0
+            },
+            {
+              "reps": 12
+            },
+            {
+              "reps": 12
+            }
+          ]
+        }
+      ]
+    },
+    {
+      "name": "Pull 1",
+      "exercises": [
+        {
+          "ref": "pullup",
+          "sets": [
+            {
+              "type": "warmup",
+              "reps": 4
+            },
+            {
+              "reps": 8
+            },
+            {
+              "reps": 8
+            },
+            {
+              "reps": 8
+            }
+          ]
+        },
+        {
+          "ref": "face_pull",
+          "sets": [
+            {
+              "type": "warmup",
+              "reps": 12,
+              "weight": 0
+            },
+            {
+              "reps": 15
+            },
+            {
+              "reps": 15
+            },
+            {
+              "reps": 15
+            }
+          ]
+        },
+        {
+          "ref": "dumbbell_pullover",
+          "sets": [
+            {
+              "type": "warmup",
+              "reps": 10,
+              "weight": 0
+            },
+            {
+              "reps": 12
+            },
+            {
+              "reps": 12
+            },
+            {
+              "reps": 12
+            }
+          ]
+        },
+        {
+          "ref": "bicep_curl",
+          "sets": [
+            {
+              "type": "warmup",
+              "reps": 10,
+              "weight": 0
+            },
+            {
+              "reps": 12
+            },
+            {
+              "reps": 12
+            },
+            {
+              "reps": 12
+            }
+          ]
+        },
+        {
+          "ref": "rear_delt_fly",
+          "sets": [
+            {
+              "type": "warmup",
+              "reps": 12,
+              "weight": 0
+            },
+            {
+              "reps": 15
+            },
+            {
+              "reps": 15
+            }
+          ]
+        }
+      ]
+    },
+    {
+      "name": "Legs 1",
+      "exercises": [
+        {
+          "ref": "squat",
+          "sets": [
+            {
+              "type": "warmup",
+              "reps": 10
+            },
+            {
+              "reps": 20
+            },
+            {
+              "reps": 20
+            },
+            {
+              "reps": 20
+            }
+          ]
+        },
+        {
+          "ref": "hamstring_curl",
+          "sets": [
+            {
+              "type": "warmup",
+              "reps": 12,
+              "weight": 0
+            },
+            {
+              "reps": 20
+            },
+            {
+              "reps": 20
+            },
+            {
+              "reps": 20
+            }
+          ]
+        },
+        {
+          "ref": "reverse_lunge",
+          "sets": [
+            {
+              "type": "warmup",
+              "reps": 6
+            },
+            {
+              "reps": 10
+            },
+            {
+              "reps": 10
+            },
+            {
+              "reps": 10
+            }
+          ]
+        },
+        {
+          "ref": "glute_bridge",
+          "sets": [
+            {
+              "type": "warmup",
+              "reps": 10
+            },
+            {
+              "reps": 15
+            },
+            {
+              "reps": 15
+            },
+            {
+              "reps": 15
+            }
+          ]
+        },
+        {
+          "ref": "calf_raise",
+          "sets": [
+            {
+              "type": "warmup",
+              "reps": 12
+            },
+            {
+              "reps": 20
+            },
+            {
+              "reps": 20
+            },
+            {
+              "reps": 20
+            }
+          ]
+        },
+        {
+          "ref": "plank",
+          "sets": [
+            {
+              "type": "warmup",
+              "reps": 15
+            },
+            {
+              "reps": 30
+            },
+            {
+              "reps": 30
+            },
+            {
+              "reps": 30
+            }
+          ]
+        }
+      ]
+    },
+    {
+      "name": "Push 2",
+      "exercises": [
+        {
+          "ref": "pushup",
+          "sets": [
+            {
+              "type": "warmup",
+              "reps": 8
+            },
+            {
+              "reps": 12
+            },
+            {
+              "reps": 12
+            },
+            {
+              "reps": 12
+            }
+          ]
+        },
+        {
+          "ref": "pike_pushup",
+          "sets": [
+            {
+              "type": "warmup",
+              "reps": 6
+            },
+            {
+              "reps": 10
+            },
+            {
+              "reps": 10
+            },
+            {
+              "reps": 10
+            }
+          ]
+        },
+        {
+          "ref": "close_grip_pushup",
+          "sets": [
+            {
+              "type": "warmup",
+              "reps": 6
+            },
+            {
+              "reps": 10
+            },
+            {
+              "reps": 10
+            },
+            {
+              "reps": 10
+            }
+          ]
+        },
+        {
+          "ref": "lateral_raise",
+          "sets": [
+            {
+              "type": "warmup",
+              "reps": 12,
+              "weight": 0
+            },
+            {
+              "reps": 15
+            },
+            {
+              "reps": 15
+            },
+            {
+              "reps": 15
+            }
+          ]
+        },
+        {
+          "ref": "triceps_extension",
+          "sets": [
+            {
+              "type": "warmup",
+              "reps": 12,
+              "weight": 0
+            },
+            {
+              "reps": 12
+            },
+            {
+              "reps": 12
+            },
+            {
+              "reps": 12
+            }
+          ]
+        }
+      ]
+    },
+    {
+      "name": "Pull 2",
+      "exercises": [
+        {
+          "ref": "pullup",
+          "sets": [
+            {
+              "type": "warmup",
+              "reps": 4
+            },
+            {
+              "reps": 8
+            },
+            {
+              "reps": 8
+            },
+            {
+              "reps": 8
+            }
+          ]
+        },
+        {
+          "ref": "dumbbell_pullover",
+          "sets": [
+            {
+              "type": "warmup",
+              "reps": 10,
+              "weight": 0
+            },
+            {
+              "reps": 12
+            },
+            {
+              "reps": 12
+            },
+            {
+              "reps": 12
+            }
+          ]
+        },
+        {
+          "ref": "face_pull",
+          "sets": [
+            {
+              "type": "warmup",
+              "reps": 12,
+              "weight": 0
+            },
+            {
+              "reps": 15
+            },
+            {
+              "reps": 15
+            },
+            {
+              "reps": 15
+            }
+          ]
+        },
+        {
+          "ref": "rear_delt_fly",
+          "sets": [
+            {
+              "type": "warmup",
+              "reps": 12,
+              "weight": 0
+            },
+            {
+              "reps": 15
+            },
+            {
+              "reps": 15
+            }
+          ]
+        },
+        {
+          "ref": "bicep_curl",
+          "sets": [
+            {
+              "type": "warmup",
+              "reps": 10,
+              "weight": 0
+            },
+            {
+              "reps": 12
+            },
+            {
+              "reps": 12
+            },
+            {
+              "reps": 12
+            }
+          ]
+        }
+      ]
+    },
+    {
+      "name": "Legs 2",
+      "exercises": [
+        {
+          "ref": "squat",
+          "sets": [
+            {
+              "type": "warmup",
+              "reps": 10
+            },
+            {
+              "reps": 20
+            },
+            {
+              "reps": 20
+            },
+            {
+              "reps": 20
+            }
+          ]
+        },
+        {
+          "ref": "hamstring_curl",
+          "sets": [
+            {
+              "type": "warmup",
+              "reps": 12,
+              "weight": 0
+            },
+            {
+              "reps": 15
+            },
+            {
+              "reps": 15
+            },
+            {
+              "reps": 15
+            }
+          ]
+        },
+        {
+          "ref": "reverse_lunge",
+          "sets": [
+            {
+              "type": "warmup",
+              "reps": 6
+            },
+            {
+              "reps": 10
+            },
+            {
+              "reps": 10
+            },
+            {
+              "reps": 10
+            }
+          ]
+        },
+        {
+          "ref": "glute_bridge",
+          "sets": [
+            {
+              "type": "warmup",
+              "reps": 10
+            },
+            {
+              "reps": 15
+            },
+            {
+              "reps": 15
+            },
+            {
+              "reps": 15
+            }
+          ]
+        },
+        {
+          "ref": "calf_raise",
+          "sets": [
+            {
+              "type": "warmup",
+              "reps": 12
+            },
+            {
+              "reps": 20
+            },
+            {
+              "reps": 20
+            },
+            {
+              "reps": 20
+            }
+          ]
+        },
+        {
+          "ref": "plank",
+          "sets": [
+            {
+              "type": "warmup",
+              "reps": 15
+            },
+            {
+              "reps": 30
+            },
+            {
+              "reps": 30
+            },
+            {
+              "reps": 30
+            }
+          ]
+        }
+      ]
+    }
+  ]
+}
